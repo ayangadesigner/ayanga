@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бэлгийн хайрцаг v1 — Ayanga Store</title>
+<meta name="claude:search" content="A gift-case promotion screen for a phone store, shown on a laptop at the branch. Staff enter a receipt number and purchase amount, then the customer opens a case: a reel of prize cards scrolls and stops on the prize, like a CS:GO case opening. Clean white Apple-like layout with red accents.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root{
+    --red:#F43A3F; --red-dk:#D42F36; --black:#000; --gray:#F3F3F3; --bg:#F5F5F7;
+    --text2:#6E6E73; --line:#E3E3E6; --pattern:#ACACAC;
+    --S: clamp(16px, 2.4vh, 28px);           /* текст хоорондын нэг зай */
+    --cardW: clamp(150px, 13vw, 210px);
+    --cardH: clamp(170px, 25vh, 250px);
+    --gap: 12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-optical-sizing:auto; background:var(--bg); color:var(--black);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input{font:inherit;color:inherit}
+  .hidden{display:none!important}
+
+  /* ---------- Толгой ---------- */
+  header{
+    position:fixed; inset:0 0 auto 0; height:clamp(64px,9vh,88px);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 clamp(24px,4vw,64px); z-index:5;
+  }
+  header img{height:clamp(30px,4.2vh,40px); display:block}
+  header .contact{font-weight:700; font-size:clamp(16px,2vh,20px); letter-spacing:-.01em}
+  footer{
+    position:fixed; inset:auto 0 0 0; height:52px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 clamp(24px,4vw,64px);
+    font-size:13px; font-weight:500; color:var(--text2); letter-spacing:.01em; z-index:5;
+  }
+  footer button{color:var(--text2); font-weight:500; font-size:13px}
+  footer button:hover{color:var(--black)}
+  footer .sep{margin:0 10px; opacity:.5}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+  .badge i{width:7px;height:7px;border-radius:50%;background:#34C759}
+  .badge.demo i{background:#FF9F0A}
+
+  main{min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+       padding:clamp(80px,11vh,110px) 24px 72px}
+
+  h1{font-weight:700; font-size:clamp(36px,6vh,64px); letter-spacing:-.035em; line-height:1}
+  .sub{font-weight:500; font-size:clamp(16px,2.2vh,22px); color:var(--text2); letter-spacing:-.01em}
+
+  /* ---------- Ажилтны дэлгэц ---------- */
+  .panel{width:min(520px,100%); background:#fff; border-radius:28px; padding:40px;
+         display:flex; flex-direction:column; gap:var(--S); box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .panel h2{font-size:32px; font-weight:700; letter-spacing:-.03em; line-height:1.05}
+  .field{display:flex; flex-direction:column; gap:8px}
+  .field label{font-size:13px; font-weight:500; color:var(--text2); letter-spacing:.01em}
+  .field input{height:56px; border-radius:14px; border:1px solid var(--line); background:var(--bg);
+               padding:0 18px; font-size:20px; font-weight:500; outline:none; transition:border-color .15s}
+  .field input:focus{border-color:var(--black); background:#fff}
+  .branches{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .branches button{height:64px; border-radius:14px; background:var(--bg); font-weight:600; font-size:17px;
+                   border:1.5px solid transparent; transition:.15s}
+  .branches button.on{border-color:var(--black); background:#fff}
+  .toggle{display:flex; align-items:center; justify-content:space-between; height:56px; padding:0 18px;
+          border-radius:14px; background:var(--bg); font-weight:500; font-size:17px; cursor:pointer; user-select:none}
+  .toggle small{color:var(--text2); font-weight:500; font-size:14px; margin-left:6px}
+  .sw{width:46px;height:28px;border-radius:99px;background:#D1D1D6;position:relative;transition:.2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;
+             box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+  .toggle.on .sw{background:var(--red)} .toggle.on .sw::after{left:21px}
+  .preview{display:flex; align-items:baseline; justify-content:space-between; padding-top:4px}
+  .preview .n{font-size:44px; font-weight:700; letter-spacing:-.035em}
+  .preview .t{font-size:15px; color:var(--text2); font-weight:500}
+  .btn{height:60px; border-radius:99px; background:var(--black); color:#fff; font-weight:600; font-size:18px;
+       letter-spacing:-.01em; transition:transform .1s, opacity .15s}
+  .btn:active{transform:scale(.98)} .btn:disabled{opacity:.35; cursor:default}
+  .btn.red{background:var(--red)}
+  .err{color:var(--red); font-size:15px; font-weight:500; min-height:1px}
+  .err:empty{display:none}
+
+  /* ---------- Хайрцаг ---------- */
+  #case{width:100%; gap:var(--S)}
+  .head{display:flex; flex-direction:column; align-items:center; gap:var(--S); text-align:center}
+  .dots{display:flex; gap:8px; justify-content:center}
+  .dots i{width:10px;height:10px;border-radius:50%;background:var(--black);transition:.3s}
+  .dots i.used{background:#D1D1D6}
+
+  .reel-wrap{position:relative; width:100%; max-width:1500px; height:calc(var(--cardH) + 40px);
+             -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
+                     mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+  .reel{position:absolute; top:20px; left:0; display:flex; gap:var(--gap); will-change:transform}
+  .marker{position:absolute; left:50%; top:0; bottom:0; width:3px; margin-left:-1.5px; background:var(--red); z-index:2; border-radius:2px}
+  .marker::before,.marker::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:9px solid transparent}
+  .marker::before{top:-2px;border-top-color:var(--red)}
+  .marker::after{bottom:-2px;border-bottom-color:var(--red)}
+
+  .card{flex:none; width:var(--cardW); height:var(--cardH); border-radius:20px; background:#fff;
+        display:flex; flex-direction:column; justify-content:flex-end; gap:6px; padding:18px 18px 22px;
+        position:relative; overflow:hidden}
+  .card .img{flex:1; display:flex; align-items:center; justify-content:center; min-height:0}
+  .card .img img{max-width:100%; max-height:100%; object-fit:contain}
+  .card .tag{font-size:12px; font-weight:500; color:var(--text2); letter-spacing:.01em}
+  .card .nm{font-size:clamp(16px,2.2vh,21px); font-weight:700; letter-spacing:-.02em; line-height:1.12}
+  .card::after{content:""; position:absolute; left:0; right:0; bottom:0; height:6px; background:var(--bar)}
+  .r-common{--bar:var(--pattern)}
+  .r-uncommon{--bar:var(--text2)}
+  .r-rare{--bar:var(--red); background:var(--black); color:#fff}
+  .r-rare .tag{color:#A1A1A6}
+  .r-legendary{--bar:#000; background:var(--red); color:#fff}
+  .r-legendary .tag{color:rgba(255,255,255,.8)}
+
+  .actions{display:flex; flex-direction:column; align-items:center; gap:var(--S)}
+  #openBtn{width:280px; height:64px; font-size:20px}
+  .hint{font-size:13px; color:var(--text2); font-weight:500}
+
+  .contents{width:100%; max-width:1200px; display:flex; flex-direction:column; gap:12px; align-items:center}
+  .contents h3{font-size:13px; font-weight:600; color:var(--text2); letter-spacing:.06em; text-transform:uppercase}
+  .mini{display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
+  .mini .card{width:clamp(108px,8.6vw,132px); height:clamp(72px,10vh,92px); padding:10px 12px 14px; border-radius:14px; gap:2px}
+  .mini .card .nm{font-size:13px; line-height:1.15}
+  .mini .card .tag{font-size:10px}
+  .mini .card::after{height:4px}
+  .mini .card.out{opacity:.35}
+  .mini .card.out .tag::after{content:" · Дууссан"}
+
+  /* ---------- Бэлэг гарсан ---------- */
+  .overlay{position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
+           background:rgba(245,245,247,.86); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+           opacity:0; transition:opacity .3s}
+  .overlay.show{opacity:1}
+  .reveal{display:flex; flex-direction:column; align-items:center; gap:var(--S); text-align:center; position:relative}
+  .reveal .big{width:clamp(240px,22vw,320px); height:clamp(280px,40vh,400px); border-radius:28px; padding:28px 28px 34px; gap:10px;
+               transform:scale(.7); opacity:0; transition:transform .55s cubic-bezier(.2,1.4,.4,1), opacity .3s;
+               box-shadow:0 30px 60px -20px rgba(0,0,0,.25)}
+  .overlay.show .reveal .big{transform:scale(1); opacity:1}
+  .reveal .big .tag{font-size:15px}
+  .reveal .big .nm{font-size:clamp(26px,3.6vh,34px); letter-spacing:-.03em}
+  .reveal .big::after{height:10px}
+  .rlabel{font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text2)}
+  .burst{position:absolute; left:50%; top:46%; width:900px; height:900px; margin:-450px 0 0 -450px; z-index:-1; pointer-events:none;
+         background:repeating-conic-gradient(rgba(244,58,63,.16) 0deg 1.2deg, transparent 1.2deg 12deg);
+         -webkit-mask-image:radial-gradient(circle,#000 18%,transparent 62%); mask-image:radial-gradient(circle,#000 18%,transparent 62%);
+         animation:spin 40s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Дүн ---------- */
+  .won{display:flex; flex-wrap:wrap; justify-content:center; gap:12px; max-width:1100px}
+  .won .card{width:clamp(140px,11vw,170px); height:clamp(150px,22vh,200px)}
+  .won .card .cnt{position:absolute; top:14px; right:14px; font-size:15px; font-weight:700}
+
+  @media (prefers-reduced-motion: reduce){ .burst{animation:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="assets/logo.png" alt="ayanga store">
+  <div class="contact">7200-8989</div>
+</header>
+
+<main>
+  <!-- 1. Салбар тохируулах (laptop бүр дээр нэг удаа) -->
+  <section id="setup" class="panel hidden">
+    <h2>Салбараа сонгоно уу</h2>
+    <div class="branches" id="branchBtns"></div>
+    <div class="field" id="pinField">
+      <label for="pin">Ажилтны PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="err" id="setupErr"></div>
+    <button class="btn" id="saveSetup" disabled>Хадгалах</button>
+  </section>
+
+  <!-- 2. Ажилтан худалдан авалтыг бүртгэнэ -->
+  <section id="staff" class="panel hidden">
+    <h2>Шинэ худалдан авалт</h2>
+    <div class="field">
+      <label for="receipt">Баримтын дугаар</label>
+      <input id="receipt" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="amount">Худалдан авалтын дүн, ₮</label>
+      <input id="amount" inputmode="numeric" autocomplete="off" placeholder="0">
+    </div>
+    <div class="toggle" id="upgrade" role="switch" aria-checked="false" tabindex="0">
+      <span>Upgrade нөхцлөөр <small id="upBonus"></small></span><span class="sw"></span>
+    </div>
+    <div class="preview"><span class="t" id="tierLabel">Дүнгээ оруулна уу</span><span class="n" id="spinCount">—</span></div>
+    <div class="err" id="staffErr"></div>
+    <button class="btn red" id="startBtn" disabled>Хайрцаг нээх</button>
+  </section>
+
+  <!-- 3. Хэрэглэгч хайрцаг нээнэ -->
+  <section id="case" class="hidden" style="display:flex;flex-direction:column;align-items:center">
+    <div class="head">
+      <h1>Бэлгийн хайрцаг</h1>
+      <div class="sub" id="leftText"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="reel-wrap"><div class="marker"></div><div class="reel" id="reel"></div></div>
+    <div class="actions">
+      <button class="btn red" id="openBtn">Нээх</button>
+    </div>
+    <div class="contents">
+      <h3>Хайрцагт байгаа бэлгүүд</h3>
+      <div class="mini" id="mini"></div>
+    </div>
+  </section>
+
+  <!-- 4. Дүн -->
+  <section id="summary" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:var(--S);text-align:center">
+    <h1>Баяр хүргэе!</h1>
+    <div class="sub">Ажилтанд энэ дэлгэцийг үзүүлээд бэлгээ аваарай.</div>
+    <div class="won" id="wonList"></div>
+    <button class="btn" id="doneBtn" style="width:240px">Дуусгах</button>
+  </section>
+</main>
+
+<div class="overlay hidden" id="overlay">
+  <div class="reveal">
+    <div class="burst hidden" id="burst"></div>
+    <div class="rlabel" id="rLabel"></div>
+    <div id="rCard"></div>
+    <button class="btn" id="nextBtn" style="width:260px"></button>
+  </div>
+</div>
+
+<footer>
+  <div><span id="branchName"></span><span class="sep">·</span><button id="changeBranch">Салбар солих</button><span class="sep">·</span><button id="soundBtn">Дуу: асаалттай</button><span class="sep">·</span><a href="admin.html" style="color:inherit;text-decoration:none">Үлдэгдэл</a></div>
+  <div><span class="badge" id="modeBadge"><i></i><span></span></span></div>
+</footer>
+
+<script type="module">
+import { CONFIG, prizeById, tierFor, connect, fmt } from "./assets/store.js";
+
+const $ = (id) => document.getElementById(id);
+const RLABEL = { common: "Энгийн", uncommon: "Сайн", rare: "Ховор", legendary: "Онцгой" };
+const LS = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  del: (k) => { try { localStorage.removeItem(k); } catch {} },
+};
+
+let api, needPin;
+let branch = LS.get("ayc:branch");
+let pin = LS.get("ayc:pin") || "";
+let session = null;   // { id, tier, spins, left, stock, won: [] }
+let busy = false;
+
+// ---------- Дуу ----------
+let ac, soundOn = LS.get("ayc:sound") !== "off";
+function tone(freq, dur, type = "triangle", vol = 0.08, delay = 0) {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch {}
+}
+const tick = () => tone(2100, 0.035, "square", 0.025);
+function chime(r) {
+  const n = { common: [660, 880], uncommon: [660, 990], rare: [523, 784, 1047], legendary: [523, 659, 784, 1047, 1319] }[r];
+  n.forEach((f, i) => tone(f, 0.5, "sine", 0.09, i * 0.09));
+}
+function setSound() { $("soundBtn").textContent = `Дуу: ${soundOn ? "асаалттай" : "унтраалттай"}`; }
+$("soundBtn").onclick = () => { soundOn = !soundOn; LS.set("ayc:sound", soundOn ? "on" : "off"); setSound(); };
+setSound();
+
+// ---------- Карт ----------
+function card(p, extra = "", inner = "") {
+  const img = p.image ? `<div class="img"><img src="${p.image}" alt=""></div>` : "";
+  return `<div class="card r-${p.rarity} ${extra}">${img}<div class="tag">${p.tag}</div><div class="nm">${p.name}</div>${inner}</div>`;
+}
+
+// ---------- Дэлгэц солих ----------
+function show(id) {
+  for (const s of ["setup", "staff", "case", "summary"]) $(s).classList.toggle("hidden", s !== id);
+  $("branchName").textContent = CONFIG.branches.find((b) => b.id === branch)?.name || "";
+}
+
+// ---------- 1. Тохиргоо ----------
+function renderSetup() {
+  let sel = branch;
+  $("branchBtns").innerHTML = CONFIG.branches.map((b) => `<button data-id="${b.id}" class="${b.id === sel ? "on" : ""}">${b.name}</button>`).join("");
+  $("pinField").classList.toggle("hidden", !needPin);
+  $("pin").value = pin;
+  const check = () => ($("saveSetup").disabled = !sel || (needPin && !$("pin").value));
+  $("branchBtns").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    sel = b.dataset.id;
+    [...$("branchBtns").children].forEach((x) => x.classList.toggle("on", x === b));
+    check();
+  };
+  $("pin").oninput = check;
+  $("saveSetup").onclick = () => {
+    branch = sel; pin = $("pin").value;
+    LS.set("ayc:branch", branch); LS.set("ayc:pin", pin);
+    openStaff();
+  };
+  check();
+  show("setup");
+}
+$("changeBranch").onclick = () => { if (!busy) renderSetup(); };
+
+// ---------- 2. Ажилтан ----------
+let upgrade = false;
+$("upBonus").textContent = CONFIG.upgradeBonus ? `+${CONFIG.upgradeBonus} эрх` : "";
+$("upgrade").classList.toggle("hidden", !CONFIG.upgradeBonus);
+function setUpgrade(v) { upgrade = v; $("upgrade").classList.toggle("on", v); $("upgrade").setAttribute("aria-checked", v); updatePreview(); }
+$("upgrade").onclick = () => setUpgrade(!upgrade);
+$("upgrade").onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setUpgrade(!upgrade); } };
+
+const amountVal = () => Number($("amount").value.replace(/\D/g, "")) || 0;
+$("amount").oninput = () => {
+  const v = amountVal();
+  $("amount").value = v ? fmt(v) : "";
+  updatePreview();
+};
+$("receipt").oninput = updatePreview;
+function updatePreview() {
+  const v = amountVal();
+  if (!v) { $("tierLabel").textContent = "Дүнгээ оруулна уу"; $("spinCount").textContent = "—"; }
+  else {
+    const t = CONFIG.tiers[tierFor(v)];
+    const n = t.spins + (upgrade ? CONFIG.upgradeBonus : 0);
+    $("tierLabel").textContent = t.label + (upgrade ? " · Upgrade" : "");
+    $("spinCount").textContent = `${n} эрх`;
+  }
+  $("startBtn").disabled = !v || !$("receipt").value.trim();
+}
+function openStaff() {
+  $("receipt").value = ""; $("amount").value = ""; setUpgrade(false); $("staffErr").textContent = "";
+  show("staff"); updatePreview();
+  setTimeout(() => $("receipt").focus(), 50);
+}
+$("startBtn").onclick = async () => {
+  $("startBtn").disabled = true; $("staffErr").textContent = "";
+  try {
+    const s = await api.startSession({ pin, branch, receipt: $("receipt").value, amount: amountVal(), upgrade });
+    session = { ...s, left: s.spins, won: [] };
+    openCase();
+  } catch (e) {
+    $("staffErr").textContent = e.message;
+    if (/PIN/.test(e.message)) { LS.del("ayc:pin"); pin = ""; }
+    updatePreview();
+  }
+};
+
+// ---------- 3. Хайрцаг ----------
+const reel = $("reel");
+let pos = 0;
+const cardW = () => reel.firstElementChild.getBoundingClientRect().width;
+const gapPx = () => parseFloat(getComputedStyle(reel).gap) || 12;
+
+function weightedFiller() {
+  const t = session.tier;
+  const pool = CONFIG.prizes.filter((p) => session.stock[p.id] !== 0);
+  const list = pool.length ? pool : CONFIG.prizes;
+  // Дүүрэгч картуудад ховор бэлгийг арай олон харуулна — сонирхолтой харагдуулах гэж
+  const w = list.map((p) => Math.max(p.w[t] ?? 0, 1) * ({ legendary: 2.5, rare: 1.6 }[p.rarity] || 1));
+  const total = w.reduce((a, b) => a + b, 0);
+  let x = Math.random() * total;
+  for (let i = 0; i < list.length; i++) { x -= w[i]; if (x < 0) return list[i]; }
+  return list[list.length - 1];
+}
+
+const WIN_INDEX = 52, TOTAL = 60;
+function buildReel(winner) {
+  const items = Array.from({ length: TOTAL }, (_, i) => (i === WIN_INDEX && winner ? winner : weightedFiller()));
+  reel.innerHTML = items.map((p) => card(p)).join("");
+  pos = 0; reel.style.transform = "translateX(0px)";
+}
+function restReel() {
+  // Эхлэх үед реелийг дунд нь харагдуулна
+  buildReel(null);
+  const step = cardW() + gapPx();
+  const wrapW = reel.parentElement.getBoundingClientRect().width;
+  pos = -(8 * step) + wrapW / 2 - cardW() / 2 - step * 0.5;
+  reel.style.transform = `translateX(${pos}px)`;
+}
+
+function renderStatus() {
+  const used = session.spins - session.left;
+  $("dots").innerHTML = Array.from({ length: session.spins }, (_, i) => `<i class="${i < used ? "used" : ""}"></i>`).join("");
+  $("leftText").textContent = session.left ? `Танд ${session.left} эрх үлдсэн байна` : "Бүх эрхээ ашиглалаа";
+  $("mini").innerHTML = CONFIG.prizes
+    .filter((p) => (p.w[session.tier] ?? 0) > 0)
+    .map((p) => card(p, session.stock[p.id] === 0 ? "out" : "")).join("");
+}
+
+function openCase() {
+  show("case"); renderStatus(); restReel();
+  $("openBtn").disabled = false; $("openBtn").textContent = "Нээх";
+}
+
+function animate(from, to, ms) {
+  return new Promise((resolve) => {
+    const step = cardW() + gapPx();
+    const wrapC = reel.parentElement.getBoundingClientRect().width / 2;
+    let last = Math.floor((wrapC - from) / step), t0;
+    const ease = (t) => 1 - Math.pow(1 - t, 4.2);
+    function frame(now) {
+      t0 ??= now;
+      const t = Math.min(1, (now - t0) / ms);
+      pos = from + (to - from) * ease(t);
+      reel.style.transform = `translateX(${pos}px)`;
+      const idx = Math.floor((wrapC - pos) / step);
+      if (idx !== last) { last = idx; tick(); }
+      t < 1 ? requestAnimationFrame(frame) : resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+async function doSpin() {
+  if (busy || !session || session.left <= 0) return;
+  busy = true; $("openBtn").disabled = true;
+  try { ac?.resume?.(); } catch {}
+  let out;
+  try { out = await api.spin(session.id); }
+  catch (e) { busy = false; $("openBtn").disabled = false; $("leftText").textContent = e.message; return; }
+
+  const p = prizeById[out.prize];
+  session.left = out.left; session.won.push(p.id);
+  if (session.stock[p.id] > 0) session.stock[p.id] -= 1;
+
+  const startPos = pos;
+  buildReel(p);
+  const step = cardW() + gapPx();
+  const wrapW = reel.parentElement.getBoundingClientRect().width;
+  const jitter = (Math.random() - 0.5) * (cardW() - 28);
+  const target = -(WIN_INDEX * step) + wrapW / 2 - cardW() / 2 + jitter;
+  reel.style.transform = `translateX(${startPos}px)`;
+  await animate(startPos, target, 6200);
+  await new Promise((r) => setTimeout(r, 350));
+  reveal(p);
+}
+$("openBtn").onclick = doSpin;
+
+function reveal(p) {
+  chime(p.rarity);
+  $("rLabel").textContent = `${RLABEL[p.rarity]} бэлэг`;
+  $("rCard").innerHTML = card(p, "big");
+  $("burst").classList.toggle("hidden", !(p.rarity === "legendary" || p.rarity === "rare"));
+  $("nextBtn").textContent = session.left ? `Дараагийн эрх · ${session.left} үлдсэн` : "Бүх бэлгээ харах";
+  const ov = $("overlay");
+  ov.classList.remove("hidden");
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("show")));
+  renderStatus();
+}
+$("nextBtn").onclick = () => {
+  const ov = $("overlay");
+  ov.classList.remove("show");
+  setTimeout(() => {
+    ov.classList.add("hidden"); busy = false;
+    if (session.left > 0) { $("openBtn").disabled = false; restReel(); }
+    else showSummary();
+  }, 250);
+};
+
+// ---------- 4. Дүн ----------
+function showSummary() {
+  const counts = {};
+  session.won.forEach((id) => (counts[id] = (counts[id] || 0) + 1));
+  const order = ["legendary", "rare", "uncommon", "common"];
+  const ids = Object.keys(counts).sort((a, b) => order.indexOf(prizeById[a].rarity) - order.indexOf(prizeById[b].rarity));
+  $("wonList").innerHTML = ids.map((id) =>
+    card(prizeById[id], "", counts[id] > 1 ? `<div class="cnt">×${counts[id]}</div>` : "")
+  ).join("");
+  show("summary");
+}
+$("doneBtn").onclick = () => { session = null; openStaff(); };
+
+// Space / Enter — нээх
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") {
+    if (e.key === "Enter" && !$("staff").classList.contains("hidden") && !$("startBtn").disabled) $("startBtn").click();
+    return;
+  }
+  if ((e.key === " " || e.key === "Enter") && !$("case").classList.contains("hidden") && !$("openBtn").disabled) { e.preventDefault(); doSpin(); }
+  else if ((e.key === " " || e.key === "Enter") && !$("overlay").classList.contains("hidden")) { e.preventDefault(); $("nextBtn").click(); }
+});
+addEventListener("resize", () => { if (!$("case").classList.contains("hidden") && !busy) restReel(); });
+
+// ---------- Эхлэх ----------
+const c = await connect();
+api = c.api; needPin = c.staffPin;
+const badge = $("modeBadge");
+badge.classList.toggle("demo", api.mode === "demo");
+badge.querySelector("span").textContent = api.mode === "demo" ? "Демо горим · үлдэгдэл энэ компьютерт" : "Онлайн · үлдэгдэл бүх салбарт нэг";
+if (!branch || (needPin && !pin)) renderSetup(); else openStaff();
+</script>
+</body>
+</html>

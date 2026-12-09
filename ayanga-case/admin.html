@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Үлдэгдэл — Бэлгийн хайрцаг</title>
+<meta name="claude:search" content="Admin page for the store gift-case promotion: an editable table of remaining gift stock for each of four branches, the win chance of every gift per purchase tier, and a log of recent prizes filtered by branch.">
+<link rel="icon" href="assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root{--red:#F43A3F;--bg:#F5F5F7;--text2:#6E6E73;--line:#E3E3E6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#000;-webkit-font-smoothing:antialiased}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  .hidden{display:none!important}
+  .wrap{max-width:1200px;margin:0 auto;padding:40px 32px 80px;display:flex;flex-direction:column;gap:28px}
+  header{display:flex;align-items:center;justify-content:space-between}
+  header img{height:34px}
+  h1{font-size:40px;font-weight:700;letter-spacing:-.035em;line-height:1}
+  .sub{color:var(--text2);font-weight:500;font-size:15px}
+  .box{background:#fff;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:20px}
+  .login{max-width:420px;margin:12vh auto 0}
+  .login input{height:54px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 18px;font-size:18px;outline:none}
+  .btn{height:48px;padding:0 22px;border-radius:99px;background:#000;color:#fff;font-weight:600;font-size:15px}
+  .btn.ghost{background:var(--bg);color:#000}
+  .btn:disabled{opacity:.35}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .err{color:var(--red);font-weight:500;font-size:14px}
+  .err:empty{display:none}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);text-align:right;padding:0 10px 12px}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:10px;border-top:1px solid var(--line);text-align:right;font-weight:500}
+  td input{width:76px;height:38px;border-radius:10px;border:1px solid transparent;background:var(--bg);text-align:right;padding:0 10px;font-weight:600;outline:none}
+  td input:focus{border-color:#000;background:#fff}
+  td input.changed{border-color:var(--red)}
+  td input.zero{color:var(--red)}
+  .pill{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;vertical-align:middle}
+  .p-empty{background:#fff;box-shadow:inset 0 0 0 1.5px #ACACAC}.p-common{background:#ACACAC}.p-uncommon{background:#6E6E73}.p-rare{background:#000}.p-legendary{background:var(--red)}
+  .odds td{color:var(--text2)}
+  .log{max-height:420px;overflow:auto}
+  .log td{font-size:14px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat{background:#fff;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+  .stat b{font-size:32px;letter-spacing:-.03em}
+  .stat span{font-size:13px;color:var(--text2);font-weight:500}
+  .tabs{display:flex;gap:6px}
+  .tabs button{height:36px;padding:0 14px;border-radius:99px;font-weight:600;font-size:14px;color:var(--text2)}
+  .tabs button.on{background:#000;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="assets/logo.png" alt="ayanga store"><a href="index.html" class="sub" style="text-decoration:none">← Хайрцаг руу</a></header>
+
+  <div class="box login" id="login">
+    <h1 style="font-size:32px">Үлдэгдэл</h1>
+    <input id="pin" type="password" placeholder="Админ PIN" inputmode="numeric">
+    <div class="err" id="loginErr"></div>
+    <button class="btn" id="loginBtn">Нэвтрэх</button>
+  </div>
+
+  <div id="app" class="hidden" style="display:flex;flex-direction:column;gap:28px">
+    <div class="row" style="justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:10px"><h1>Бэлгийн үлдэгдэл</h1><div class="sub" id="modeNote"></div></div>
+      <div class="row"><button class="btn ghost" id="refresh" style="background:#fff">Шинэчлэх</button></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="box">
+      <div class="row" style="justify-content:space-between">
+        <div class="sub">Тоог засаад «Хадгалах» дарна. −1 = хязгааргүй. 0 болбол тэр бэлэг гарахаа больно.</div>
+        <div class="row"><button class="btn ghost" id="resetAll">Анхны утгаар сэргээх</button><button class="btn" id="save" disabled>Хадгалах</button></div>
+      </div>
+      <table id="stockTable"></table>
+      <div class="err" id="saveErr"></div>
+    </div>
+
+    <div class="box">
+      <div class="row" style="justify-content:space-between">
+        <div style="font-weight:700;font-size:20px;letter-spacing:-.02em">Магадлал (нэг эргэлтэд)</div>
+        <div class="sub">Бүх бэлэг үлдэгдэлтэй үеийнх</div>
+      </div>
+      <table class="odds" id="oddsTable"></table>
+    </div>
+
+    <div class="box">
+      <div class="row" style="justify-content:space-between">
+        <div style="font-weight:700;font-size:20px;letter-spacing:-.02em">Сүүлд гарсан бэлгүүд</div>
+        <div class="tabs" id="logTabs"></div>
+      </div>
+      <div class="log"><table id="logTable"></table></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { CONFIG, prizeById, connect, fmt } from "./assets/store.js";
+const $ = (id) => document.getElementById(id);
+const bName = Object.fromEntries(CONFIG.branches.map((b) => [b.id, b.name]));
+let api, pin = "", data = null, logFilter = "all";
+
+const c = await connect();
+api = c.api;
+if (api.mode === "demo") { $("login").classList.add("hidden"); $("app").classList.remove("hidden"); load(); }
+
+$("loginBtn").onclick = async () => {
+  pin = $("pin").value; $("loginErr").textContent = "";
+  try { await load(); $("login").classList.add("hidden"); $("app").classList.remove("hidden"); }
+  catch (e) { $("loginErr").textContent = e.message; }
+};
+$("pin").onkeydown = (e) => e.key === "Enter" && $("loginBtn").click();
+$("refresh").onclick = () => load();
+
+async function load(body = {}) {
+  data = await api.admin({ pin, action: "get", ...body });
+  $("modeNote").textContent = api.mode === "demo"
+    ? "Демо горим — энэ компьютерийн үлдэгдэл. Redis холбоход бүх салбарынх нэг болно."
+    : "Онлайн — 4 салбарын үлдэгдэл бодит цагаар";
+  render();
+}
+
+function render() {
+  const { stock, log } = data;
+  // Статистик
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const todays = log.filter((l) => l.ts >= today.getTime());
+  const legendary = log.filter((l) => prizeById[l.prize]?.rarity === "legendary").length;
+  $("stats").innerHTML = [
+    [todays.length, "Өнөөдөр эргүүлсэн"],
+    [new Set(todays.map((l) => l.receipt)).size, "Өнөөдрийн баримт"],
+    [log.length, "Нийт эргэлт (сүүлийн)"],
+    [legendary, "Онцгой бэлэг гарсан"],
+  ].map(([n, t]) => `<div class="stat"><b>${fmt(n)}</b><span>${t}</span></div>`).join("");
+
+  // Үлдэгдэл
+  $("stockTable").innerHTML =
+    `<tr><th>Бэлэг</th>${CONFIG.branches.map((b) => `<th>${b.name}</th>`).join("")}<th>Нийт</th></tr>` +
+    CONFIG.prizes.map((p) => {
+      let total = 0, inf = false;
+      const cells = CONFIG.branches.map((b) => {
+        const v = stock[b.id][p.id]; if (v < 0) inf = true; else total += v;
+        return `<td><input data-b="${b.id}" data-p="${p.id}" value="${v}" class="${v === 0 ? "zero" : ""}"></td>`;
+      }).join("");
+      return `<tr><td><span class="pill p-${p.rarity}"></span>${p.name}</td>${cells}<td>${inf ? "∞" : total}</td></tr>`;
+    }).join("");
+  $("save").disabled = true;
+  $("stockTable").oninput = (e) => {
+    const i = e.target; if (i.tagName !== "INPUT") return;
+    i.classList.toggle("changed", Number(i.value) !== stock[i.dataset.b][i.dataset.p]);
+    $("save").disabled = !$("stockTable").querySelector(".changed");
+  };
+
+  // Магадлал
+  $("oddsTable").innerHTML =
+    `<tr><th>Бэлэг</th>${CONFIG.tiers.map((t) => `<th>${t.label} · ${t.spins} эрх</th>`).join("")}</tr>` +
+    CONFIG.prizes.map((p) => `<tr><td><span class="pill p-${p.rarity}"></span>${p.name}</td>${CONFIG.tiers.map((_, ti) => {
+      const tot = CONFIG.prizes.reduce((a, x) => a + (x.w[ti] || 0), 0);
+      return `<td>${tot ? ((100 * (p.w[ti] || 0)) / tot).toFixed(1) : 0}%</td>`;
+    }).join("")}</tr>`).join("");
+
+  // Лог
+  $("logTabs").innerHTML = [["all", "Бүгд"], ...CONFIG.branches.map((b) => [b.id, b.name])]
+    .map(([id, n]) => `<button data-id="${id}" class="${id === logFilter ? "on" : ""}">${n}</button>`).join("");
+  $("logTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { logFilter = b.dataset.id; render(); } };
+  const rows = log.filter((l) => logFilter === "all" || l.branch === logFilter).slice(0, 200);
+  $("logTable").innerHTML = rows.length
+    ? `<tr><th>Цаг</th><th>Салбар</th><th>Бэлэг</th><th>Баримт</th></tr>` + rows.map((l) => {
+        const d = new Date(l.ts), p = prizeById[l.prize];
+        const time = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+        return `<tr><td>${time}</td><td>${bName[l.branch] || l.branch}</td><td><span class="pill p-${p?.rarity}"></span>${p?.name || l.prize}</td><td>${l.receipt}</td></tr>`;
+      }).join("")
+    : `<tr><td class="sub" style="border:0">Одоогоор эргүүлээгүй байна</td></tr>`;
+}
+
+$("save").onclick = async () => {
+  $("saveErr").textContent = "";
+  const byBranch = {};
+  for (const i of $("stockTable").querySelectorAll("input.changed")) {
+    const n = Number(i.value);
+    if (!Number.isInteger(n) || n < -1) { $("saveErr").textContent = "Зөвхөн бүхэл тоо, хамгийн багадаа −1"; return; }
+    (byBranch[i.dataset.b] ||= {})[i.dataset.p] = n;
+  }
+  try {
+    for (const [b, s] of Object.entries(byBranch)) await api.admin({ pin, action: "set", branch: b, stock: s });
+    await load();
+  } catch (e) { $("saveErr").textContent = e.message; }
+};
+let armed = false;
+$("resetAll").onclick = async () => {
+  if (!armed) {
+    armed = true; $("resetAll").textContent = "Дахин дарж баталгаажуулна уу";
+    setTimeout(() => { armed = false; $("resetAll").textContent = "Анхны утгаар сэргээх"; }, 4000);
+    return;
+  }
+  armed = false; $("resetAll").textContent = "Анхны утгаар сэргээх";
+  try { await api.admin({ pin, action: "reset", branch: "all" }); await load(); }
+  catch (e) { $("saveErr").textContent = e.message; }
+};
+</script>
+</body>
+</html>

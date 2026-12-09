@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160">
+<path d="M24 40 H176 V66 A14 14 0 0 0 176 94 V120 H24 V94 A14 14 0 0 0 24 66 Z" fill="#F43A3F" stroke="#000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M136 46 V114" stroke="#fff" stroke-width="4" stroke-dasharray="7 7"/>
+<text x="82" y="91" text-anchor="middle" font-family="Inter,Arial,Helvetica,sans-serif" font-weight="800" font-size="36" fill="#fff">20K</text>
+<text x="157" y="90" text-anchor="middle" font-family="Inter,Arial,Helvetica,sans-serif" font-weight="800" font-size="26" fill="#fff">₮</text></svg>
