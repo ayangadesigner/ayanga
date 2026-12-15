@@ -21,9 +21,9 @@ export default async function handler(req, res) {
 
     let r = String(receipt || "").trim();
     if (!test) {
-      if (!r) return send(res, 400, { error: "Баримтын дугаар оруулна уу" });
+      if (!r) return send(res, 400, { error: "CI дугаар оруулна уу" });
       const ok = await redis("SET", K.receipt(r), branch, "NX", "EX", 90 * 86400);
-      if (!ok) return send(res, 409, { error: "Энэ баримтаар аль хэдийн эргүүлсэн байна" });
+      if (!ok) return send(res, 409, { error: "Энэ CI дугаараар аль хэдийн эргүүлсэн байна" });
     } else r = "ТУРШИЛТ";
 
     const spins = CONFIG.tiers[tier].spins;

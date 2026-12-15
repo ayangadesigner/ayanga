@@ -178,7 +178,7 @@ function render() {
   const left = CONFIG.branches.reduce((a, b) => a + real.reduce((x, p) => x + sum(stock[b.id][p.id]), 0), 0);
   const init = CONFIG.branches.reduce((a, b) => a + real.reduce((x, p) => x + initialStock(p, b.id), 0), 0);
   $("stats").innerHTML = [
-    [new Set(log.filter((l) => l.ts >= today.getTime()).map((l) => l.receipt)).size, "Өнөөдрийн худалдан авалт"],
+    [new Set(log.filter((l) => l.ts >= today.getTime()).map((l) => l.receipt)).size, "Өнөөдрийн худалдан авалт (CI)"],
     [gifts.filter((l) => l.ts >= today.getTime()).length, "Өнөөдөр олгосон бэлэг"],
     [count, "Нийт олгосон бэлэг"],
     [`${left} / ${init}`, "Үлдсэн бэлэг (4 салбар)"],
@@ -215,9 +215,9 @@ function render() {
   const rows = gifts.filter((l) => logFilter === "all" || l.branch === logFilter);
   $("logCount").textContent = count > log.length ? `· сүүлийн ${log.length} / ${count} (Excel-д бүгд)` : `· ${count}`;
   $("logTable").innerHTML = rows.length
-    ? `<tr><th>Цаг</th><th>Салбар</th><th>Баримт</th><th>Дүн</th><th>Эргэлт</th><th>Бэлэг</th><th>Нөөцөөс</th></tr>` + rows.map((l) => {
+    ? `<tr><th>Item code</th><th>Цаг</th><th>Салбар</th><th>CI дугаар</th><th>Дүн</th><th>Эргэлт</th><th>Бэлэг</th><th>Нөөцөөс</th></tr>` + rows.map((l) => {
         const p = prizeById[l.prize];
-        return `<tr><td>${fmtTime(l.ts)}</td><td>${bName[l.branch] || esc(l.branch)}</td><td>${esc(l.receipt)}</td><td>${fmt(l.amount || 0)}₮</td><td>${esc(l.spin)}</td><td style="font-weight:700"><span class="pill p-${p?.rarity}"></span>${esc(p ? p.name + " · " + p.tag : l.prize)}</td><td style="color:var(--red)">${esc(srcText(l))}</td></tr>`;
+        return `<tr><td style="font-weight:600">${esc(p?.code || "—")}</td><td>${fmtTime(l.ts)}</td><td>${bName[l.branch] || esc(l.branch)}</td><td>${esc(l.receipt)}</td><td>${fmt(l.amount || 0)}₮</td><td>${esc(l.spin)}</td><td style="font-weight:700"><span class="pill p-${p?.rarity}"></span>${esc(p ? p.name + " · " + p.tag : l.prize)}</td><td style="color:var(--red)">${esc(srcText(l))}</td></tr>`;
       }).join("")
     : `<tr><td class="sub" style="border:0">Одоогоор бэлэг олгоогүй байна</td></tr>`;
 }
@@ -240,21 +240,21 @@ $("exportBtn").onclick = async () => {
   $("logErr").textContent = ""; $("exportBtn").disabled = true;
   try {
     const full = await api.admin({ pin, action: "get", all: true });
-    const head = ["Цаг", "Салбар", "Баримт", "Дүн (₮)", "SPIN", "Бэлэг", "Тайлбар", "Нөөцөөс"];
+    const head = ["Item code", "Цаг", "Салбар", "CI дугаар", "Дүн (₮)", "SPIN", "Бэлэг", "Тайлбар", "Нөөцөөс"];
     const rows = full.log.filter((l) => !prizeById[l.prize]?.empty).reverse().map((l) => {
       const p = prizeById[l.prize];
-      return [fmtTime(l.ts), bName[l.branch] || l.branch, l.receipt, l.amount || 0, l.spin, p?.name || l.prize, p?.tag || "", srcText(l)];
+      return [p?.code || "", fmtTime(l.ts), bName[l.branch] || l.branch, l.receipt, l.amount || 0, l.spin, p?.name || l.prize, p?.tag || "", srcText(l)];
     });
-    const stockHead = ["Салбар", "Бэлэг", "Тайлбар", ...CONFIG.tiers.flatMap((t) => [`${t.spins} SPIN үлдсэн`, `${t.spins} SPIN анх`]), "Нийт үлдсэн", "Нийт анх"];
+    const stockHead = ["Item code", "Салбар", "Бэлэг", "Тайлбар", ...CONFIG.tiers.flatMap((t) => [`${t.spins} SPIN үлдсэн`, `${t.spins} SPIN анх`]), "Нийт үлдсэн", "Нийт анх"];
     const stockRows = CONFIG.branches.flatMap((b) => real.filter((p) => initialStock(p, b.id) > 0).map((p) => [
-      b.name, p.name, p.tag, ...TIERS.flatMap((t) => [full.stock[b.id][p.id]?.[t] ?? 0, initialStock(p, b.id, t)]), sum(full.stock[b.id][p.id]), initialStock(p, b.id)]));
+      p.code || "", b.name, p.name, p.tag, ...TIERS.flatMap((t) => [full.stock[b.id][p.id]?.[t] ?? 0, initialStock(p, b.id, t)]), sum(full.stock[b.id][p.id]), initialStock(p, b.id)]));
     const stamp = fmtTime(Date.now()).slice(0, 16).replace(/[: ]/g, "-");
     try {
       const X = await loadXLSX();
       const wb = X.utils.book_new();
       const add = (name, aoa, widths) => { const ws = X.utils.aoa_to_sheet(aoa); ws["!cols"] = widths.map((w) => ({ wch: w })); X.utils.book_append_sheet(wb, ws, name); };
-      add("Олгосон бэлэг", [head, ...rows], [20, 14, 16, 12, 8, 26, 20, 24]);
-      add("Үлдэгдэл", [stockHead, ...stockRows], [14, 26, 18, 10, 10, 10, 10, 10, 10, 12, 10]);
+      add("Олгосон бэлэг", [head, ...rows], [12, 20, 14, 16, 12, 8, 26, 20, 24]);
+      add("Үлдэгдэл", [stockHead, ...stockRows], [12, 14, 26, 18, 10, 10, 10, 10, 10, 10, 12, 10]);
       X.writeFile(wb, `ayanga-spin-${stamp}.xlsx`);
     } catch {
       // Интернэтгүй үед CSV (Excel нээнэ)

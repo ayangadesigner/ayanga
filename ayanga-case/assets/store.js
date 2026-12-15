@@ -65,9 +65,9 @@ const local = {
     if (!test && availableFor(stock, CONFIG.tiers.length - 1) <= 0) throw new Error("Энэ салбарын бүх бэлэг дууссан байна. Админд мэдэгдэнэ үү.");
     let r = String(receipt || "").trim();
     if (!test) {
-      if (!r) throw new Error("Баримтын дугаар оруулна уу");
+      if (!r) throw new Error("CI дугаар оруулна уу");
       const used = LS.get("ayc3:receipts", []);
-      if (used.includes(r)) throw new Error("Энэ баримтаар аль хэдийн эргүүлсэн байна");
+      if (used.includes(r)) throw new Error("Энэ CI дугаараар аль хэдийн эргүүлсэн байна");
       LS.set("ayc3:receipts", [...used, r]);
     } else r = "ТУРШИЛТ";
     const spins = CONFIG.tiers[tier].spins;

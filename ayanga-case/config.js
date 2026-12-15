@@ -34,24 +34,25 @@ export default {
   //    Бусад салбараас хэзээ ч өгөхгүй. Аль сангаас гарсныг түүхэнд «Нөөцөөс» гэж тэмдэглэнэ.
   //
   // stock: { салбар: [2 SPIN, 3 SPIN, 4 SPIN] } — сан тус бүрийн тоо.
+  // code: барааны код (Item No.) — түүх, Excel-ийн эхний баганад.
   // rarity: legendary = СУПЕР бэлэг (утас, таблет, Galaxy Fit3). Бусад нь зөвхөн харагдах байдал.
   prizes: [
-    { id: "a08_green",   name: "Galaxy A08",   tag: "Ногоон · 64GB",   rarity: "legendary", image: "assets/gifts/a08_green.png", stock: { dragon: [0,0,1], tara: [0,0,1] } },
-    { id: "a08_blue",    name: "Galaxy A08",   tag: "Хар хөх · 64GB",  rarity: "legendary", image: "assets/gifts/a08_blue.png",  stock: { central: [0,0,1] } },
-    { id: "tab_a11",     name: "Galaxy Tab A11", tag: "64GB · Silver", rarity: "legendary", image: "assets/gifts/tab_a11.png",   stock: { dragon: [0,0,1] } },
-    { id: "watch8",      name: "Galaxy Watch8", tag: "40mm · Dark Grey", rarity: "rare", image: "assets/gifts/watch8.png",      stock: { central: [0,0,1] } },
-    { id: "av_adapter",  name: "Lightning Digital AV Adapter", tag: "Apple", rarity: "rare", image: "assets/gifts/av_adapter.png", stock: { tara: [0,0,1] } },
-    { id: "miband8pro",  name: "Mi Band 8 Pro", tag: "Xiaomi · Black", rarity: "rare", image: "assets/gifts/miband8pro.png",     stock: { dragon: [0,0,1] } },
-    { id: "fit3_graphite", name: "Galaxy Fit3", tag: "Graphite",      rarity: "legendary", image: "assets/gifts/fit3_graphite.png",  stock: { mntower: [0,0,2] } },
-    { id: "fit3_silver", name: "Galaxy Fit3",  tag: "Silver",         rarity: "legendary", image: "assets/gifts/fit3_silver.png",    stock: { mntower: [0,0,2] } },
-    { id: "watch_band",  name: "Apple Watch оосор", tag: "Apple",     rarity: "rare", image: "assets/gifts/watch_band.png",     stock: { mntower: [0,0,1] } },
+    { id: "a08_green", code: "MOS03054",   name: "Galaxy A08",   tag: "Ногоон · 64GB",   rarity: "legendary", image: "assets/gifts/a08_green.png", stock: { dragon: [0,0,1], tara: [0,0,1] } },
+    { id: "a08_blue", code: "MOS03053",    name: "Galaxy A08",   tag: "Хар хөх · 64GB",  rarity: "legendary", image: "assets/gifts/a08_blue.png",  stock: { central: [0,0,1] } },
+    { id: "tab_a11", code: "COS04005",     name: "Galaxy Tab A11", tag: "64GB · Silver", rarity: "legendary", image: "assets/gifts/tab_a11.png",   stock: { dragon: [0,0,1] } },
+    { id: "watch8", code: "WES01008",      name: "Galaxy Watch8", tag: "40mm · Dark Grey", rarity: "rare", image: "assets/gifts/watch8.png",      stock: { central: [0,0,1] } },
+    { id: "av_adapter", code: "MOA07010",  name: "Lightning Digital AV Adapter", tag: "Apple", rarity: "rare", image: "assets/gifts/av_adapter.png", stock: { tara: [0,0,1] } },
+    { id: "miband8pro", code: "WEX01005",  name: "Mi Band 8 Pro", tag: "Xiaomi · Black", rarity: "rare", image: "assets/gifts/miband8pro.png",     stock: { dragon: [0,0,1] } },
+    { id: "fit3_graphite", code: "WES01004", name: "Galaxy Fit3", tag: "Graphite",      rarity: "legendary", image: "assets/gifts/fit3_graphite.png",  stock: { mntower: [0,0,2] } },
+    { id: "fit3_silver", code: "WES01007", name: "Galaxy Fit3",  tag: "Silver",         rarity: "legendary", image: "assets/gifts/fit3_silver.png",    stock: { mntower: [0,0,2] } },
+    { id: "watch_band", code: "WEA01052",  name: "Apple Watch оосор", tag: "Apple",     rarity: "rare", image: "assets/gifts/watch_band.png",     stock: { mntower: [0,0,1] } },
     { id: "mega30",      name: "Mega Coffee 30’000₮", tag: "Эрхийн бичиг", rarity: "uncommon", logo: "assets/gifts/mgc_logo.png", amount: "30’000₮", bg: "#FFDE00", stock: { mntower: [0,5,7], dragon: [0,5,7], central: [0,5,7], tara: [0,5,7] } },
     { id: "internom",    name: "Интерном", tag: "Эрхийн бичиг", rarity: "uncommon", logo: "assets/gifts/internom_logo.png", stock: { mntower: [3,2,0], dragon: [2,1,0], central: [2,1,0], tara: [2,1,0] } },
-    { id: "earpods",     name: "EarPods",      tag: "Lightning · Apple", rarity: "uncommon", image: "assets/gifts/earpods.png",  stock: { mntower: [0,10,0], tara: [0,5,0] } },
-    { id: "dex_cable",   name: "DeX кабель",   tag: "Samsung",        rarity: "uncommon", image: "assets/gifts/dex_cable.png",  stock: { tara: [0,1,0] } },
-    { id: "pencil_tips", name: "Apple Pencil хошуу", tag: "Apple",    rarity: "uncommon", image: "assets/gifts/pencil_tips.png", stock: { mntower: [0,1,0] } },
-    { id: "adapter_20w", name: "20W USB-C адаптер", tag: "Apple",     rarity: "common", image: "assets/gifts/adapter_20w.png",  stock: { mntower: [0,8,2], dragon: [0,4,1], central: [0,8,2], tara: [0,4,1] } },
-    { id: "cable_usbc_ltn", name: "USB-C → Lightning кабель", tag: "1м · Apple", rarity: "common", image: "assets/gifts/cable_usbc_ltn.png", stock: { mntower: [5,0,0], dragon: [5,0,0], central: [3,0,0] } },
+    { id: "earpods", code: "WEA02024",     name: "EarPods",      tag: "Lightning · Apple", rarity: "uncommon", image: "assets/gifts/earpods.png",  stock: { mntower: [0,10,0], tara: [0,5,0] } },
+    { id: "dex_cable", code: "WES03001",   name: "DeX кабель",   tag: "Samsung",        rarity: "uncommon", image: "assets/gifts/dex_cable.png",  stock: { tara: [0,1,0] } },
+    { id: "pencil_tips", code: "COA08005", name: "Apple Pencil хошуу", tag: "Apple",    rarity: "uncommon", image: "assets/gifts/pencil_tips.png", stock: { mntower: [0,1,0] } },
+    { id: "adapter_20w", code: "MOA07005", name: "20W USB-C адаптер", tag: "Apple",     rarity: "common", image: "assets/gifts/adapter_20w.png",  stock: { mntower: [0,8,2], dragon: [0,4,1], central: [0,8,2], tara: [0,4,1] } },
+    { id: "cable_usbc_ltn", code: "MOA07004", name: "USB-C → Lightning кабель", tag: "1м · Apple", rarity: "common", image: "assets/gifts/cable_usbc_ltn.png", stock: { mntower: [5,0,0], dragon: [5,0,0], central: [3,0,0] } },
     { id: "mega10",      name: "Mega Coffee 10’000₮", tag: "Эрхийн бичиг", rarity: "common", logo: "assets/gifts/mgc_logo.png", amount: "10’000₮", bg: "#FFDE00", stock: { mntower: [40,0,0], dragon: [40,0,0], central: [40,0,0], tara: [40,0,0] } },
 
     // Хоосон эргэлт — тоологдохгүй
