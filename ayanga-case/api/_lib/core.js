@@ -1,24 +1,29 @@
-import CONFIG from "../../config.js";
+import CONFIG, { initialStock } from "../../config.js";
 import { redis, pipeline, toObj } from "./redis.js";
 
 export { CONFIG };
 
 export const K = {
-  stock: (b) => `ayc:stock:${b}`,
-  sess: (id) => `ayc:sess:${id}`,
-  won: (id) => `ayc:sess:${id}:won`,
-  receipt: (r) => `ayc:receipt:${r}`,
-  log: "ayc:log",
+  stock: (b, t) => `ayc3:stock:${b}:${t}`,
+  sess: (id) => `ayc3:sess:${id}`,
+  receipt: (r) => `ayc3:receipt:${r}`,
+  log: "ayc3:log",
 };
+
+export function parseLog(line) {
+  const [ts, br, receipt, amount, spinNo, prize, src] = line.split("|");
+  const [sb, st] = (src || "").split(":");
+  return { ts: Number(ts), branch: br, receipt, amount: Number(amount), spin: spinNo, prize, srcBranch: sb || br, srcTier: st === undefined ? null : Number(st) };
+}
 
 export function tierFor(amount) {
   const i = CONFIG.tiers.findIndex((t) => amount <= t.max);
   return i === -1 ? CONFIG.tiers.length - 1 : i;
 }
 
-export function isBranch(b) {
-  return CONFIG.branches.some((x) => x.id === b);
-}
+export const isBranch = (b) => CONFIG.branches.some((x) => x.id === b);
+export const realPrizes = () => CONFIG.prizes.filter((p) => !p.empty);
+export const emptyId = () => CONFIG.prizes.find((p) => p.empty)?.id || "thanks";
 
 export function send(res, status, body) {
   res.statusCode = status;
@@ -35,75 +40,113 @@ export async function readBody(req) {
   return JSON.parse(raw || "{}");
 }
 
-// Шинэ бэлэг config-д нэмэгдвэл үлдэгдэл нь автоматаар үүснэ (байгааг нь өөрчлөхгүй)
-export async function getStock(branch) {
-  const cmds = CONFIG.prizes.map((p) => ["HSETNX", K.stock(branch), p.id, p.stock]);
-  cmds.push(["HGETALL", K.stock(branch)]);
-  const out = await pipeline(cmds);
-  return toObj(out[out.length - 1]);
+// PIN шалгалт. ADMIN_PIN нь ажилтны бүх эрхийг бас агуулна.
+export function role(pin) {
+  if (process.env.ADMIN_PIN && pin === process.env.ADMIN_PIN) return "admin";
+  if (!process.env.STAFF_PIN || pin === process.env.STAFF_PIN) return "staff";
+  return null;
 }
 
-// Нэг эргэлтийг бүхэлд нь Redis дотор атомаар хийнэ:
-// үлдэгдэлтэй, энэ хүнд хараахан унаагүй бэлгүүдээс жингээр сонгоно → үлдэгдэл −1 → эрх −1 → лог.
-// Сүүлийн эргэлт хүртэл бэлэг аваагүй бол хоосон хэсгийг хасна.
-// 4 салбар зэрэг эргүүлсэн ч нэг бэлэг давхар гарахгүй.
+const TIERS = () => CONFIG.tiers.map((_, i) => i);
+
+// Салбарын 3 сангийн үлдэгдэл: { prizeId: [2spin, 3spin, 4spin] }
+export async function getStock(branch) {
+  const cmds = [];
+  for (const t of TIERS()) {
+    for (const p of realPrizes()) cmds.push(["HSETNX", K.stock(branch, t), p.id, initialStock(p, branch, t)]);
+    cmds.push(["HGETALL", K.stock(branch, t)]);
+  }
+  const out = await pipeline(cmds);
+  const per = realPrizes().length + 1;
+  const res = Object.fromEntries(realPrizes().map((p) => [p.id, TIERS().map(() => 0)]));
+  TIERS().forEach((t) => {
+    const h = toObj(out[per * (t + 1) - 1]);
+    for (const p of realPrizes()) res[p.id][t] = Number(h[p.id] ?? 0);
+  });
+  return res;
+}
+
+// Тухайн дүнгийн сан болон доод сангуудад үлдсэн бэлгийн тоо
+export function availableFor(stock, tier) {
+  let n = 0;
+  for (const id in stock) for (let t = 0; t <= tier; t++) n += Math.max(stock[id][t], 0);
+  return n;
+}
+
+// Бэлэг хайх сангийн дараалал (зөвхөн өөрийн салбар): өөрийн сан → доод сангууд → дээд сангууд
+export function poolOrder(branch, tier) {
+  const T = CONFIG.tiers.length;
+  const tiers = [tier];
+  for (let t = tier - 1; t >= 0; t--) tiers.push(t);
+  for (let t = tier + 1; t < T; t++) tiers.push(t);
+  return tiers.map((t) => ({ b: branch, t }));   // зөвхөн өөрийн салбар
+}
+
+// Нэг эргэлт, Redis дотор атомаар.
+// KEYS: 1 sess, 2 log, 3 won, 4.. сангууд (poolOrder дарааллаар)
+// ARGV: 1 now, 2 rand, 3 emptyId, 4 n, 5..4+n prize ids, дараа нь сан бүрийн анхны тоо (n ширхэг), дараа нь сан бүрийн шошго
 const SPIN_LUA = `
 local left = tonumber(redis.call('HGET', KEYS[1], 'left') or '0')
-if left <= 0 then return {'', '0'} end
-local real = tonumber(redis.call('HGET', KEYS[1], 'real') or '0')
-local mustReal = (left == 1 and real == 0)
-local n = tonumber(ARGV[6])
-local ids, ws, total, emptyId, isEmpty = {}, {}, 0, nil, {}
-for i = 0, n - 1 do
-  local id = ARGV[7 + i * 4]
-  local w = tonumber(ARGV[9 + i * 4])
-  local e = ARGV[10 + i * 4] == '1'
-  isEmpty[id] = e
-  if e and not emptyId then emptyId = id end
-  redis.call('HSETNX', KEYS[2], id, ARGV[8 + i * 4])
-  local s = tonumber(redis.call('HGET', KEYS[2], id))
-  local seen = (not e) and redis.call('HEXISTS', KEYS[1], 'won:' .. id) == 1
-  if w > 0 and s ~= 0 and not seen and not (e and mustReal) then
-    ids[#ids + 1] = id; ws[#ws + 1] = w; total = total + w
+if left <= 0 then return {'', '0', '0', ''} end
+local spins = tonumber(redis.call('HGET', KEYS[1], 'spins'))
+local winAt = tonumber(redis.call('HGET', KEYS[1], 'winAt'))
+local won = redis.call('HGET', KEYS[1], 'won') == '1'
+local test = redis.call('HGET', KEYS[1], 'test') == '1'
+local P = #KEYS - 3
+local n = tonumber(ARGV[4])
+local spinNo = spins - left + 1
+local pick = ARGV[3]
+local out = '0'
+local src = ''
+if (not won) and spinNo >= winAt then
+  local found = false
+  for k = 1, P do
+    local key = KEYS[3 + k]
+    local ids, ws, total = {}, {}, 0
+    for i = 1, n do
+      local id = ARGV[4 + i]
+      redis.call('HSETNX', key, id, ARGV[4 + n + (k - 1) * n + i])
+      local s = tonumber(redis.call('HGET', key, id))
+      if s > 0 then ids[#ids + 1] = id; ws[#ws + 1] = s; total = total + s end
+    end
+    if total > 0 then
+      local x = tonumber(ARGV[2]) * total
+      pick = ids[#ids]
+      for i = 1, #ids do
+        x = x - ws[i]
+        if x < 0 then pick = ids[i]; break end
+      end
+      if not test then redis.call('HINCRBY', key, pick, -1) end
+      src = ARGV[4 + n + P * n + k]
+      found = true
+      break
+    end
   end
+  if not found then out = '1' end
+  redis.call('HSET', KEYS[1], 'won', 1)
 end
-local pick
-if total > 0 then
-  local x = tonumber(ARGV[1]) * total
-  pick = ids[#ids]
-  for i = 1, #ids do
-    x = x - ws[i]
-    if x < 0 then pick = ids[i]; break end
-  end
-elseif mustReal or not emptyId then
-  pick = ARGV[3]
-else
-  pick = emptyId
-end
-local s = tonumber(redis.call('HGET', KEYS[2], pick) or '-1')
-if s > 0 then redis.call('HINCRBY', KEYS[2], pick, -1) end
-redis.call('HSET', KEYS[1], 'won:' .. pick, 1)
-if not isEmpty[pick] then redis.call('HINCRBY', KEYS[1], 'real', 1) end
 left = redis.call('HINCRBY', KEYS[1], 'left', -1)
-redis.call('RPUSH', KEYS[4], pick)
-redis.call('EXPIRE', KEYS[4], 86400)
-local receipt = redis.call('HGET', KEYS[1], 'receipt') or ''
-redis.call('LPUSH', KEYS[3], ARGV[4] .. '|' .. ARGV[5] .. '|' .. pick .. '|' .. receipt)
-redis.call('LTRIM', KEYS[3], 0, 999)
-return {pick, tostring(left)}
+redis.call('RPUSH', KEYS[3], pick)
+redis.call('EXPIRE', KEYS[3], 86400)
+if (not test) and src ~= '' then
+  local h = redis.call('HMGET', KEYS[1], 'receipt', 'amount', 'branch')
+  redis.call('LPUSH', KEYS[2], ARGV[1] .. '|' .. (h[3] or '') .. '|' .. (h[1] or '') .. '|' .. (h[2] or '') .. '|' .. spinNo .. '/' .. spins .. '|' .. pick .. '|' .. src)
+end
+return {pick, tostring(left), out, src}
 `;
 
 export async function spin(sessId) {
-  const [branch, tier] = await redis("HMGET", K.sess(sessId), "branch", "tier");
+  const [branch, tierS] = await redis("HMGET", K.sess(sessId), "branch", "tier");
   if (!branch) return null;
-  const t = Number(tier);
-  const flat = CONFIG.prizes.flatMap((p) => [p.id, p.stock, p.w[t] ?? 0, p.empty ? 1 : 0]);
-  const [pick, left] = await redis(
-    "EVAL", SPIN_LUA, 4,
-    K.sess(sessId), K.stock(branch), K.log, K.won(sessId),
-    Math.random(), t, CONFIG.fallbackPrize, Date.now(), branch,
-    CONFIG.prizes.length, ...flat
+  const order = poolOrder(branch, Number(tierS));
+  const ps = realPrizes();
+  const inits = order.flatMap(({ b, t }) => ps.map((p) => initialStock(p, b, t)));
+  const labels = order.map(({ b, t }) => `${b}:${t}`);
+  const [pick, left, out, src] = await redis(
+    "EVAL", SPIN_LUA, 3 + order.length,
+    K.sess(sessId), K.log, K.sess(sessId) + ":won", ...order.map(({ b, t }) => K.stock(b, t)),
+    Date.now(), Math.random(), emptyId(), ps.length, ...ps.map((p) => p.id), ...inits, ...labels
   );
   if (!pick) return { error: "Эрх дууссан" };
-  return { prize: pick, left: Number(left) };
+  return { prize: pick, left: Number(left), outOfStock: out === "1", source: src || null };
 }

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Азын аянга — Ayanga Store</title>
-<meta name="claude:search" content="A gift-case promotion screen for a phone store, shown on a laptop at the branch. Staff enter a receipt number and purchase amount, then the customer opens a case: a reel of prize cards scrolls and stops on the prize, like a CS:GO case opening, with prize pictures and a starry highlight on the top prize. New Year edition: Ayanga Red background with a tone-on-tone bolt pattern and light falling snow.">
+<title>SPIN &amp; WIN — Ayanga Store</title>
+<meta name="claude:search" content="A gift-case promotion screen for a phone store, shown on a laptop at the branch. Staff enter a receipt number and purchase amount, then the customer opens a case: a reel of prize cards scrolls and stops on the prize, like a CS:GO case opening. Each purchase gets 2–4 spins and exactly one gift; other spins say thank you. Staff see branch stock; an admin can run uncounted test spins.">
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,7 +117,11 @@
         position:relative; overflow:hidden}
   .card .img{flex:1; display:flex; align-items:center; justify-content:center; min-height:0}
   .card .img{padding:4px 0 8px}
-  .card .img img{width:100%; height:100%; object-fit:contain}
+  /* Зураг бүр ижил өндөр хайрцагт — нэрний урт нөлөөлөхгүй */
+  .card:not(.logo){justify-content:flex-start}
+  .card:not(.logo) .img{flex:none; height:58%}
+  .card:not(.logo) .tag{margin-top:auto}
+  .card .img img{width:100%; height:100%; object-fit:contain; object-position:center}
   .card .tag{font-size:12px; font-weight:500; color:var(--text2); letter-spacing:.01em}
   .card .nm{font-size:clamp(16px,2.2vh,21px); font-weight:700; letter-spacing:-.02em; line-height:1.12}
   .card::after{content:""; position:absolute; left:0; right:0; bottom:0; height:6px; background:var(--bar)}
@@ -130,9 +134,15 @@
   .r-rare .tag{color:var(--red); font-weight:600}
 
   /* Онцгой бэлэг: хар pop-art хүрээ, цагаан гэрэл, гялалзах од, гялбаа */
-  .r-legendary{--bar:var(--red); box-shadow:0 0 0 4px #000, 0 0 0 8px #fff, 0 0 46px 12px rgba(255,255,255,.55)}
+  .r-legendary{--bar:#E2B04A; box-shadow:0 0 0 5px #F6D67E, 0 0 0 9px rgba(255,236,180,.45), 0 0 50px 14px rgba(255,214,120,.55)}
   .r-legendary .tag{color:var(--red); font-weight:700}
   .r-legendary .tag::before{content:"★ "}
+  .card .super{position:absolute; top:12px; left:12px; z-index:1; padding:4px 9px; border-radius:99px; background:#000; color:#F6D67E; font-size:11px; font-weight:800; letter-spacing:.08em}
+  .mini .card .super{top:7px; left:7px; padding:2px 6px; font-size:9px}
+  .reveal .big .super{top:18px; left:18px; font-size:13px; padding:6px 12px}
+  .stocktbl th{font-size:12px; font-weight:600; color:var(--text2); text-align:right; padding:0 4px 8px}
+  .stocktbl th:first-child{text-align:left}
+  .stocktbl td.n{text-align:right; font-weight:700; font-variant-numeric:tabular-nums; width:64px}
   .card .shine{position:absolute; inset:-40% -60%; pointer-events:none;
     background:linear-gradient(105deg, transparent 42%, rgba(244,58,63,.16) 48%, rgba(255,255,255,.9) 50%, rgba(244,58,63,.16) 52%, transparent 58%);
     animation:shine 2.6s ease-in-out infinite}
@@ -141,7 +151,23 @@
        clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
        animation:twinkle 1.8s ease-in-out infinite}
   .spk.a{top:12px; right:14px} .spk.b{top:40px; right:38px; width:10px; height:10px; animation-delay:.6s}
-  .spk.c{top:18px; left:16px; width:12px; height:12px; animation-delay:1.1s; background:#000}
+  .spk{background:#E2B04A}
+  .spk.c{top:18px; left:16px; width:12px; height:12px; animation-delay:1.1s; background:#F6D67E}
+  .card.logo{justify-content:center; align-items:center; text-align:center; gap:10px}
+  .card.logo .lg{max-width:70%; max-height:38%; object-fit:contain}
+  .card.logo .amt{font-size:clamp(22px,3vh,32px); font-weight:800; letter-spacing:-.03em; line-height:1}
+  .card.logo .tag{order:3}
+  .card.logo .nm{display:none}
+  .links{display:flex; justify-content:space-between; gap:10px}
+  .links button{height:48px; flex:1; border-radius:14px; background:var(--bg); font-weight:600; font-size:15px; color:#000}
+  .testbadge{display:inline-block; padding:8px 16px; border-radius:99px; background:#000; color:#F6D67E; font-size:14px; font-weight:800; letter-spacing:.06em}
+  .modal{position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.45); padding:24px}
+  .modal .panel{width:min(560px,100%); max-height:86vh; overflow:auto}
+  .stocktbl{width:100%; border-collapse:collapse; font-size:15px}
+  .stocktbl td{padding:10px 4px; border-top:1px solid var(--line)}
+  .stocktbl td small{font-weight:500}
+  .stocktbl tr.zero td{color:#B0B0B5}
+  .stocktbl small{color:var(--text2); font-weight:500}
   @keyframes twinkle{0%,100%{transform:scale(.4) rotate(0); opacity:.3}50%{transform:scale(1) rotate(45deg); opacity:1}}
 
   .actions{display:flex; flex-direction:column; align-items:center; gap:var(--S)}
@@ -149,20 +175,24 @@
            box-shadow:0 18px 36px -18px rgba(0,0,0,.5)}
   #openBtn:disabled{opacity:.5}
 
-  .contents{width:100%; max-width:1200px; display:flex; flex-direction:column; gap:12px; align-items:center}
+  .contents{width:100%; max-width:1440px; display:flex; flex-direction:column; gap:12px; align-items:center}
   .contents h3{font-size:14px; font-weight:600; color:rgba(255,255,255,.8)}
   .mini{display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
-  .mini .card{width:clamp(108px,8.6vw,132px); height:clamp(72px,10vh,92px); padding:10px 12px 14px; border-radius:14px; gap:2px}
+  .mini .card{width:clamp(78px,6vw,98px); height:clamp(72px,10vh,92px); padding:10px 12px 14px; border-radius:14px; gap:2px}
   .mini .card .nm{font-size:13px; line-height:1.15}
   .mini .card .tag{font-size:10px}
   .mini .card::after{height:4px}
-  .mini .card.r-legendary{box-shadow:0 0 0 3px #000, 0 0 0 6px #fff, 0 0 26px 6px rgba(255,255,255,.5)}
+  .mini .card.r-legendary{box-shadow:0 0 0 3px #F6D67E, 0 0 20px 4px rgba(255,214,120,.5)}
+  .mini .card.logo .lg{max-height:30%} .mini .card.logo .amt{font-size:15px}
   .mini .spk.a{top:6px; right:7px; width:12px; height:12px} .mini .spk.b,.mini .spk.c{display:none}
-  .mini .card .img{display:none}
-  .mini .card.out{opacity:.35}
-  .mini .card.out .tag::after{content:" · Дууссан"}
-  .mini .card.got{opacity:.35}
-  .mini .card.got .tag::after{content:" · Авсан"}
+  .mini .card{height:clamp(96px,13.5vh,118px); padding:8px 9px 11px; border-radius:12px}
+  .mini .card .nm{font-size:11.5px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .mini .card .tag{font-size:9px}
+  .mini .card:not(.logo) .tag{display:none}
+  .mini .card.logo .nm{display:none}
+  .mini .card:not(.logo) .nm{margin-top:auto}
+  .mini{gap:6px}
+  .mini .card .img{padding:0 0 4px; height:56%}
 
   /* ---------- Бэлэг гарсан ---------- */
   .overlay{position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
@@ -174,11 +204,11 @@
                transform:scale(.7); opacity:0; transition:transform .55s cubic-bezier(.2,1.4,.4,1), opacity .3s;
                box-shadow:0 30px 60px -20px rgba(0,0,0,.25)}
   .overlay.show .reveal .big{transform:scale(1); opacity:1}
-  .reveal .big.r-legendary{box-shadow:0 0 0 5px #000, 0 0 0 11px #fff, 0 0 90px 30px rgba(255,255,255,.55)}
+  .reveal .big.r-legendary{box-shadow:0 0 0 7px #F6D67E, 0 0 0 13px rgba(255,236,180,.45), 0 0 100px 34px rgba(255,214,120,.6)}
   .reveal .big .spk.a{width:28px;height:28px;top:18px;right:20px} .reveal .big .spk.b{width:16px;height:16px;top:58px;right:56px}
   .reveal .big .spk.c{width:18px;height:18px;top:24px;left:22px}
   .stars{position:absolute; inset:-120px -220px; pointer-events:none; z-index:-1}
-  .stars i{position:absolute; background:#fff; clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  .stars i{position:absolute; background:#F6D67E; clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
            animation:twinkle 2s ease-in-out infinite}
   .reveal .big .tag{font-size:15px}
   .reveal .big .nm{font-size:clamp(26px,3.6vh,34px); letter-spacing:-.03em}
@@ -194,7 +224,8 @@
 
   /* ---------- Дүн ---------- */
   .won{display:flex; flex-wrap:wrap; justify-content:center; gap:12px; max-width:1100px}
-  .won .card{width:clamp(140px,11vw,170px); height:clamp(150px,22vh,200px)}
+  .won .card{width:clamp(220px,18vw,280px); height:clamp(260px,36vh,340px); padding:24px 24px 30px}
+  .won .card .nm{font-size:clamp(22px,3vh,30px)} .won .card.logo .amt{font-size:clamp(30px,4.4vh,44px)}
   .won .card .cnt{position:absolute; top:14px; right:14px; font-size:15px; font-weight:700}
 
   @media (prefers-reduced-motion: reduce){ .burst,.shine,.spk,.stars i{animation:none!important} #snow{display:none} }
@@ -203,7 +234,7 @@
 <body>
 
 <header>
-  <img src="assets/logo-red.png" alt="ayanga store">
+  <img src="assets/logo-red-tight.png" alt="ayanga store">
 </header>
 
 <canvas id="snow"></canvas>
@@ -231,9 +262,6 @@
       <label for="amount">Худалдан авалтын дүн, ₮</label>
       <input id="amount" inputmode="numeric" autocomplete="off" placeholder="0">
     </div>
-    <div class="toggle" id="upgrade" role="switch" aria-checked="false" tabindex="0">
-      <span>Upgrade нөхцлөөр <small id="upBonus"></small></span><span class="sw"></span>
-    </div>
     <div class="preview"><span class="t" id="tierLabel">Дүнгээ оруулна уу</span><span class="n" id="spinCount">—</span></div>
     <div class="err" id="staffErr"></div>
     <button class="btn red" id="startBtn" disabled>Хайрцаг нээх</button>
@@ -245,21 +273,21 @@
       <h1 id="campaignTitle"></h1>
       <div class="sub" id="tagline"></div>
       <div class="status"><div class="dots" id="dots"></div><span id="leftText"></span></div>
+      <span class="testbadge hidden" id="testBadge">ТУРШИЛТ · ТООЛОГДОХГҮЙ</span>
     </div>
     <div class="reel-wrap"><div class="marker"></div><div class="reel" id="reel"></div></div>
     <div class="actions">
       <button class="btn red" id="openBtn">Нээх</button>
     </div>
     <div class="contents">
-      <h3>Хайрцагт байгаа бэлгүүд</h3>
       <div class="mini" id="mini"></div>
     </div>
   </section>
 
   <!-- 4. Дүн -->
   <section id="summary" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:var(--S);text-align:center">
-    <h1>Шинэ оны мэнд!</h1>
-    <div class="sub">Ажилтанд энэ дэлгэцийг үзүүлээд бэлгээ аваарай.</div>
+    <h1>Баяр хүргэе!</h1>
+    <div class="sub hidden" id="sumSub"></div>
     <div class="won" id="wonList"></div>
     <button class="btn" id="doneBtn" style="width:240px">Дуусгах</button>
   </section>
@@ -276,15 +304,15 @@
 </div>
 
 <footer>
-  <div><span id="branchName"></span><span class="sep">·</span><button id="changeBranch">Салбар солих</button><span class="sep">·</span><button id="soundBtn">Дуу: асаалттай</button><span class="sep">·</span><a href="admin.html" style="color:inherit;text-decoration:none">Үлдэгдэл</a></div>
+  <div><span id="branchName"></span><span class="sep">·</span><button id="changeBranch">Салбар солих</button><span class="sep">·</span><button id="soundBtn">Дуу: асаалттай</button><span class="sep">·</span><a href="admin.html" style="color:inherit;text-decoration:none">Админ</a></div>
   <div><span class="badge" id="modeBadge"><i></i><span></span></span></div>
 </footer>
 
 <script type="module">
-import { CONFIG, prizeById, tierFor, connect, fmt } from "./assets/store.js";
+import { CONFIG, prizeById, tierFor, connect, fmt, initialStock, branchName, emptyId } from "./assets/store.js";
 
 const $ = (id) => document.getElementById(id);
-const RLABEL = { common: "Энгийн бэлэг", uncommon: "Сайн бэлэг", rare: "Ховор бэлэг", legendary: "Онцгой бэлэг", empty: "Энэ удаа хоосон байна" };
+const RLABEL = { common: "Таны бэлэг", uncommon: "Таны бэлэг", rare: "Таны бэлэг", legendary: "★ СУПЕР БЭЛЭГ ★", empty: "" };
 const LS = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
@@ -294,11 +322,21 @@ const LS = {
 let api, needPin;
 let branch = LS.get("ayc:branch");
 let pin = LS.get("ayc:pin") || "";
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let session = null;   // { id, tier, spins, left, stock, won: [] }
 let busy = false;
 
 // ---------- Дуу ----------
-let ac, soundOn = LS.get("ayc:sound") !== "off";
+// Дуу үргэлж асаалттай эхэлнэ. Хөтөч дууг зөвхөн товш/дарсны дараа зөвшөөрдөг тул
+// хуудсан дээрх анхны товшилт бүрт аудиог шууд «сэрээнэ».
+let ac, soundOn = true;
+function unlockAudio() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== "running") ac.resume();
+  } catch {}
+}
+for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, unlockAudio, { capture: true });
 function tone(freq, dur, type = "triangle", vol = 0.08, delay = 0) {
   if (!soundOn) return;
   try {
@@ -315,13 +353,16 @@ function chime(r) {
   n.forEach((f, i) => tone(f, 0.5, "sine", 0.09, i * 0.09));
 }
 function setSound() { $("soundBtn").textContent = `Дуу: ${soundOn ? "асаалттай" : "унтраалттай"}`; }
-$("soundBtn").onclick = () => { soundOn = !soundOn; LS.set("ayc:sound", soundOn ? "on" : "off"); setSound(); };
+$("soundBtn").onclick = () => { soundOn = !soundOn; setSound(); };
 setSound();
 
 // ---------- Карт ----------
 function card(p, extra = "", inner = "") {
+  if (p.logo) {
+    return `<div class="card logo r-${p.rarity} ${extra}" style="background:${p.bg || "#fff"}"><img class="lg" src="${p.logo}" alt="${esc(p.name)}">${p.amount ? `<div class="amt">${p.amount}</div>` : ""}<div class="tag" style="color:rgba(0,0,0,.7)">${p.tag}</div><div class="nm">${p.name}</div>${inner}</div>`;
+  }
   const img = p.image ? `<div class="img"><img src="${p.image}" alt=""></div>` : "";
-  const fx = p.rarity === "legendary" ? `<span class="shine"></span><i class="spk a"></i><i class="spk b"></i><i class="spk c"></i>` : "";
+  const fx = p.rarity === "legendary" ? `<span class="shine"></span><span class="super">СУПЕР</span><i class="spk a"></i><i class="spk b"></i><i class="spk c"></i>` : "";
   return `<div class="card r-${p.rarity} ${extra}">${fx}${img}<div class="tag">${p.tag}</div><div class="nm">${p.name}</div>${inner}</div>`;
 }
 
@@ -345,7 +386,10 @@ function renderSetup() {
     check();
   };
   $("pin").oninput = check;
-  $("saveSetup").onclick = () => {
+  $("saveSetup").onclick = async () => {
+    $("setupErr").textContent = "";
+    try { await api.stock({ pin: $("pin").value, branch: sel }); }
+    catch (e) { $("setupErr").textContent = e.message; return; }
     branch = sel; pin = $("pin").value;
     LS.set("ayc:branch", branch); LS.set("ayc:pin", pin);
     openStaff();
@@ -356,12 +400,6 @@ function renderSetup() {
 $("changeBranch").onclick = () => { if (!busy) renderSetup(); };
 
 // ---------- 2. Ажилтан ----------
-let upgrade = false;
-$("upBonus").textContent = CONFIG.upgradeBonus ? `+${CONFIG.upgradeBonus} эрх` : "";
-$("upgrade").classList.toggle("hidden", !CONFIG.upgradeBonus);
-function setUpgrade(v) { upgrade = v; $("upgrade").classList.toggle("on", v); $("upgrade").setAttribute("aria-checked", v); updatePreview(); }
-$("upgrade").onclick = () => setUpgrade(!upgrade);
-$("upgrade").onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setUpgrade(!upgrade); } };
 
 const amountVal = () => Number($("amount").value.replace(/\D/g, "")) || 0;
 $("amount").oninput = () => {
@@ -375,21 +413,20 @@ function updatePreview() {
   if (!v) { $("tierLabel").textContent = "Дүнгээ оруулна уу"; $("spinCount").textContent = "—"; }
   else {
     const t = CONFIG.tiers[tierFor(v)];
-    const n = t.spins + (upgrade ? CONFIG.upgradeBonus : 0);
-    $("tierLabel").textContent = t.label + (upgrade ? " · Upgrade" : "");
-    $("spinCount").textContent = `${n} эрх`;
+    $("tierLabel").textContent = t.label;
+    $("spinCount").textContent = `${t.spins} SPIN`;
   }
   $("startBtn").disabled = !v || !$("receipt").value.trim();
 }
 function openStaff() {
-  $("receipt").value = ""; $("amount").value = ""; setUpgrade(false); $("staffErr").textContent = "";
+  $("receipt").value = ""; $("amount").value = ""; $("staffErr").textContent = "";
   show("staff"); updatePreview();
   setTimeout(() => $("receipt").focus(), 50);
 }
 $("startBtn").onclick = async () => {
   $("startBtn").disabled = true; $("staffErr").textContent = "";
   try {
-    const s = await api.startSession({ pin, branch, receipt: $("receipt").value, amount: amountVal(), upgrade });
+    const s = await api.startSession({ pin, branch, receipt: $("receipt").value, amount: amountVal() });
     session = { ...s, left: s.spins, won: [] };
     openCase();
   } catch (e) {
@@ -399,6 +436,11 @@ $("startBtn").onclick = async () => {
   }
 };
 
+// ---------- Салбарын бэлгүүд ----------
+const branchPrizes = () => CONFIG.prizes.filter((p) => !p.empty && initialStock(p, branch) > 0);
+// Нөөц дууссан бэлэг ч реел болон доод мөрөнд хэвээр харагдана (шошгогүй). Гарах бэлгийг сервер шийднэ.
+const availPrizes = () => branchPrizes();
+const sumStock = (v) => (Array.isArray(v) ? v.reduce((a, n) => a + Math.max(n, 0), 0) : Math.max(v ?? 0, 0));
 // ---------- 3. Хайрцаг ----------
 const reel = $("reel");
 let pos = 0;
@@ -406,11 +448,9 @@ const cardW = () => reel.firstElementChild.getBoundingClientRect().width;
 const gapPx = () => parseFloat(getComputedStyle(reel).gap) || 12;
 
 function weightedFiller() {
-  const t = session.tier;
-  const pool = CONFIG.prizes.filter((p) => session.stock[p.id] !== 0);
-  const list = pool.length ? pool : CONFIG.prizes;
-  // Дүүрэгч картуудад ховор бэлгийг арай олон харуулна — сонирхолтой харагдуулах гэж
-  const w = list.map((p) => Math.max(p.w[t] ?? 0, 1) * ({ legendary: 2.5, rare: 1.6 }[p.rarity] || 1));
+  // Реелийн дүүргэлт: тухайн салбарын бэлгүүд + хоосон. Ховор бэлгийг арай олон харуулна.
+  const list = [...availPrizes(), prizeById[emptyId]];
+  const w = list.map((p) => p.empty ? 6 : Math.sqrt(Math.max(sumStock(session.stock[p.id]), 1)) * ({ legendary: 3, rare: 1.8 }[p.rarity] || 1));
   const total = w.reduce((a, b) => a + b, 0);
   let x = Math.random() * total;
   for (let i = 0; i < list.length; i++) { x -= w[i]; if (x < 0) return list[i]; }
@@ -418,8 +458,24 @@ function weightedFiller() {
 }
 
 const WIN_INDEX = 52, TOTAL = 60;
+// Бэлгийн хажууд тавих «бараг таарсан» супер бэлэг (салбарт байхгүй бол хамгийн үнэтэй нь)
+function teasePrize(winner) {
+  const bp = availPrizes();
+  for (const r of ["legendary", "rare", "uncommon", "common"]) {
+    const list = bp.filter((p) => p.rarity === r && p.id !== winner?.id);
+    if (list.length) return list[Math.floor(Math.random() * list.length)];
+  }
+  return bp[0];
+}
+let teaseSide = 1;
 function buildReel(winner) {
   const items = Array.from({ length: TOTAL }, (_, i) => (i === WIN_INDEX && winner ? winner : weightedFiller()));
+  // Хааяа (≈ 4 эргэлтийн 1) супер бэлгийн яг ирмэг дээр зогсоно. Бусад үед энгийн санамсаргүй зогсолт.
+  teaseSide = 0;
+  if (winner && Math.random() < 0.25) {
+    teaseSide = Math.random() < 0.7 ? 1 : -1;
+    items[WIN_INDEX + teaseSide] = teasePrize(winner);
+  }
   reel.innerHTML = items.map((p) => card(p)).join("");
   pos = 0; reel.style.transform = "translateX(0px)";
 }
@@ -435,10 +491,10 @@ function restReel() {
 function renderStatus() {
   const used = session.spins - session.left;
   $("dots").innerHTML = Array.from({ length: session.spins }, (_, i) => `<i class="${i < used ? "used" : ""}"></i>`).join("");
-  $("leftText").textContent = session.left ? `${session.left} эрх үлдсэн` : "Бүх эрхээ ашиглалаа";
-  $("mini").innerHTML = CONFIG.prizes
-    .filter((p) => (p.w[session.tier] ?? 0) > 0 && !p.empty)
-    .map((p) => card(p, session.stock[p.id] === 0 ? "out" : !p.empty && session.won.includes(p.id) ? "got" : "")).join("");
+  $("leftText").textContent = session.left ? `${session.left} SPIN үлдсэн` : "Бүх SPIN-ээ эргүүллээ";
+  $("testBadge").classList.toggle("hidden", !session.test);
+  $("mini").innerHTML = branchPrizes()
+    .map((p) => card(p)).join("");
 }
 
 function openCase() {
@@ -474,14 +530,15 @@ async function doSpin() {
   catch (e) { busy = false; $("openBtn").disabled = false; $("leftText").textContent = e.message; return; }
 
   const p = prizeById[out.prize];
-  session.left = out.left; session.won.push(p.id);
-  if (session.stock[p.id] > 0) session.stock[p.id] -= 1;
+  session.left = out.left; session.won.push(p.id); session.outOfStock ||= out.outOfStock;
 
   const startPos = pos;
   buildReel(p);
   const step = cardW() + gapPx();
   const wrapW = reel.parentElement.getBoundingClientRect().width;
-  const jitter = (Math.random() - 0.5) * (cardW() - 28);
+  // Супер бэлэг хажууд байвал заагч тэр талын ирмэгээс 5–14px дотор, бусад үед картын хаа нэгтээ
+  const edge = 5 + Math.random() * 9;
+  const jitter = teaseSide ? -teaseSide * (cardW() / 2 - edge) : (Math.random() - 0.5) * (cardW() - 60);
   const target = -(WIN_INDEX * step) + wrapW / 2 - cardW() / 2 + jitter;
   reel.style.transform = `translateX(${startPos}px)`;
   await animate(startPos, target, 6200);
@@ -493,15 +550,16 @@ $("openBtn").onclick = doSpin;
 function reveal(p) {
   chime(p.rarity);
   $("rLabel").textContent = RLABEL[p.rarity];
+  $("rLabel").classList.toggle("hidden", !RLABEL[p.rarity]);
   $("rCard").innerHTML = card(p, "big");
-  $("burst").classList.toggle("hidden", !(p.rarity === "legendary" || p.rarity === "rare"));
+  $("burst").classList.toggle("hidden", p.empty);
   const leg = p.rarity === "legendary";
   $("stars").classList.toggle("hidden", !leg);
   if (leg) $("stars").innerHTML = Array.from({ length: 16 }, () => {
     const s = 8 + Math.random() * 22;
     return `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-delay:${(Math.random() * 2).toFixed(2)}s"></i>`;
   }).join("");
-  $("nextBtn").textContent = session.left ? `Дараагийн эрх · ${session.left} үлдсэн` : "Бүх бэлгээ харах";
+  $("nextBtn").textContent = session.left ? `Дахин эргүүлэх · ${session.left} үлдсэн` : "Үргэлжлүүлэх";
   const ov = $("overlay");
   ov.classList.remove("hidden");
   requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("show")));
@@ -519,16 +577,16 @@ $("nextBtn").onclick = () => {
 
 // ---------- 4. Дүн ----------
 function showSummary() {
-  const counts = {};
-  session.won.filter((id) => !prizeById[id].empty).forEach((id) => (counts[id] = (counts[id] || 0) + 1));
-  const order = ["legendary", "rare", "uncommon", "common", "empty"];
-  const ids = Object.keys(counts).sort((a, b) => order.indexOf(prizeById[a].rarity) - order.indexOf(prizeById[b].rarity));
-  $("wonList").innerHTML = ids.map((id) =>
-    card(prizeById[id], "", counts[id] > 1 ? `<div class="cnt">×${counts[id]}</div>` : "")
-  ).join("");
+  const gift = session.won.map((id) => prizeById[id]).find((p) => !p.empty);
+  $("wonList").innerHTML = gift ? card(gift) : "";
+  const note = session.test ? "Туршилт — бэлэг олгохгүй, үлдэгдэл хасагдаагүй." : gift ? "" : "Уучлаарай, бэлэг дууссан байна.";
+  $("sumSub").textContent = note; $("sumSub").classList.toggle("hidden", !note);
   show("summary");
 }
-$("doneBtn").onclick = () => { session = null; openStaff(); };
+$("doneBtn").onclick = () => {
+  if (session?.test) { location.href = "admin.html"; return; }
+  session = null; openStaff();
+};
 
 // Space / Enter — нээх
 document.addEventListener("keydown", (e) => {
@@ -577,7 +635,22 @@ api = c.api; needPin = c.staffPin;
 const badge = $("modeBadge");
 badge.classList.toggle("demo", api.mode === "demo");
 badge.querySelector("span").textContent = api.mode === "demo" ? "Демо горим · үлдэгдэл энэ компьютерт" : "Онлайн · үлдэгдэл бүх салбарт нэг";
-if (!branch || (needPin && !pin)) renderSetup(); else openStaff();
+// Админ хуудаснаас «Туршилт» дарж ирсэн бол (үлдэгдэл хасахгүй, түүхэнд орохгүй)
+let testReq = null;
+try { testReq = JSON.parse(sessionStorage.getItem("ayc:test") || "null"); sessionStorage.removeItem("ayc:test"); } catch {}
+if (location.hash === "#test" && testReq) {
+  history.replaceState(null, "", location.pathname);
+  try {
+    branch = testReq.branch;   // зөвхөн энэ туршилтад, хадгалахгүй
+    const s = await api.startSession({ branch, amount: testReq.amount, test: true });
+    session = { ...s, left: s.spins, won: [] };
+    openCase();
+  } catch (e) {
+    try { sessionStorage.setItem("ayc:testErr", e.message); } catch {}
+    location.href = "admin.html";
+  }
+} else if (!branch || (needPin && !pin)) renderSetup(); else openStaff();
+
 </script>
 </body>
 </html>
